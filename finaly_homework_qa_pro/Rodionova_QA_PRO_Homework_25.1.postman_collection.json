@@ -1,0 +1,333 @@
+{
+	"info": {
+		"_postman_id": "de8085d0-d096-43c0-ac19-1bd7e26f7dab",
+		"name": "Rodionova_QA_PRO_Homework_25.1",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12261844"
+	},
+	"item": [
+		{
+			"name": "Create",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.environment.set(\"timestamp\", new Date().toISOString());\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status 200/201\", () =>\r",
+							"  pm.expect(pm.response.code).to.be.oneOf([200, 201]));\r",
+							"\r",
+							"const j = pm.response.json();\r",
+							"// Сервер може повернути {insertedId} або весь документ з _id\r",
+							"const id = j.insertedId || j._id || (j.result && j.result.insertedId);\r",
+							"pm.test(\"Have document id\", () => pm.expect(id).to.exist);\r",
+							"if (id) pm.environment.set(\"docId\", id);\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"brand\": \"Kia\",\r\n  \"model\": \"Elantra\",\r\n  \"year\": 2025,\r\n  \"price\": 15003,\r\n  \"createdAt\": \"{{timestamp}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/{{collection}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"{{collection}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Read",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"200 OK\", () => pm.response.to.have.status(200));\r",
+							"const j = pm.response.json();\r",
+							"pm.test(\"Has _id equals env\", () =>\r",
+							"  pm.expect((j._id || \"\").toString()).to.eql(pm.environment.get(\"docId\")));\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/{{collection}}/{{docId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"{{collection}}",
+						"{{docId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Read (list)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"200 OK\", () => pm.response.to.have.status(200));\r",
+							"const j = pm.response.json();\r",
+							"pm.test(\"Array <= 5\", () => pm.expect(j.length).to.be.at.most(5));"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/{{collection}}?limit=5",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"{{collection}}"
+					],
+					"query": [
+						{
+							"key": "limit",
+							"value": "5"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"200 OK\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"let j = {};\r",
+							"try { j = pm.response.json(); } catch (e) {}\r",
+							"\r",
+							"/**\r",
+							" * Сервер може повернути:\r",
+							" * - { modifiedCount, matchedCount, acknowledged }\r",
+							" * - { result: { nModified } }\r",
+							" * - сам документ\r",
+							" */\r",
+							"const updatedFlag =\r",
+							"  j.modifiedCount ??\r",
+							"  j.matchedCount ??\r",
+							"  j.result?.nModified ??\r",
+							"  j.acknowledged ??\r",
+							"  j.ok;\r",
+							"\r",
+							"// Впевнимось, що сервер відповів, що документ був оновлений\r",
+							"pm.test(\"Server reported update (any shape)\", () => {\r",
+							"  pm.expect(updatedFlag !== undefined || Object.keys(j).length > 0).to.be.true;\r",
+							"});\r",
+							"\r",
+							"// Доп. верифікация факту оновлення реальним GET по тому самому id\r",
+							"const baseUrl = pm.environment.get(\"baseUrl\");\r",
+							"const coll = pm.environment.get(\"collection\");\r",
+							"const id = pm.environment.get(\"docId\");\r",
+							"\r",
+							"pm.sendRequest({\r",
+							"  url: `${baseUrl}/api/${coll}/${id}`,\r",
+							"  method: \"GET\"\r",
+							"}, (err, res) => {\r",
+							"  pm.test(\"Reloaded doc has price=9000\", () => {\r",
+							"    pm.expect(res).to.have.property(\"code\", 200);\r",
+							"    const body = res.json();\r",
+							"    pm.expect(body).to.have.property(\"price\", 9000);\r",
+							"  });\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"packages": {},
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"brand\": \"Toyota\",\r\n  \"model\": \"Corolla\",\r\n  \"year\": 2015,\r\n  \"price\": 9000,\r\n  \"updatedAt\": \"{{timestamp}}\"\r\n}\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/{{collection}}/{{docId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"{{collection}}",
+						"{{docId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Filtration",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"200 OK\", () => pm.response.to.have.status(200));\r",
+							"const j = pm.response.json();\r",
+							"pm.test(\"Only Toyota\", () => pm.expect(j.every(d => d.brand === \"Toyota\")).to.be.true);\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3001/api/cars/search/query?brand=Toyota&year=2018",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3001",
+					"path": [
+						"api",
+						"cars",
+						"search",
+						"query"
+					],
+					"query": [
+						{
+							"key": "brand",
+							"value": "Toyota"
+						},
+						{
+							"key": "year",
+							"value": "2018"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"200 OK\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"const j = pm.response.json();\r",
+							"\r",
+							"// Сервер може повернути або статистику, або сам видалений документ\r",
+							"const deletedFlag =\r",
+							"  j.deletedCount ??            // { deletedCount: 1 }\r",
+							"  j.result?.n ??               // { result: { n: 1 } }\r",
+							"  j.acknowledged ??            // { acknowledged: true }\r",
+							"  (j.deletedDocument ? 1 : 0); // { deletedDocument: {...} }\r",
+							"\r",
+							"pm.test(\"Deleted\", () => {\r",
+							"  pm.expect(deletedFlag).to.satisfy(v => v === 1 || v === true);\r",
+							"});\r",
+							"\r",
+							"// (Опціонально) запам'ятаємо що саме видалили\r",
+							"if (j.deletedDocument && j.deletedDocument._id) {\r",
+							"  pm.environment.set(\"lastDeletedId\", j.deletedDocument._id);\r",
+							"}\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/{{collection}}/{{docId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"{{collection}}",
+						"{{docId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

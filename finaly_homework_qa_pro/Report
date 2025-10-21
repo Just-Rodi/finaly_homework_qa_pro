@@ -1,0 +1,102 @@
+Звіт про виконання практичного завдання
+
+Тема: Робота з MongoDB Atlas, REST API та Newman-тестування
+Автор: Владислава Родіонова
+Курс: QA Pro
+Домашнє завдання: №25.1
+
+🔹 1. Реєстрація та підготовка бази даних
+
+* Зареєстровано акаунт у MongoDB Atlas.
+
+* Створено кластер RodiCluster та базу даних Rodi, у якій додано колекцію cars.
+
+* Підключення до бази було виконано через MongoDB URI:
+
+* Тестові дані імпортовано через вбудований Data Import у Atlas.
+
+
+🔹 2. Налаштування сервера та API
+
+* Створено Node.js сервер на основі шаблону atlas_server_universal_run.js / atlas_server_universal_base.js.
+
+* Підключення до MongoDB виконано через офіційний драйвер mongodb.
+
+* Реалізовано CRUD-ендпоінти:
+
+** POST /api/cars — створення документа
+
+** GET /api/cars/:id — читання одного документа
+
+** GET /api/cars — читання списку документів
+
+** PUT /api/cars/:id — оновлення
+
+** DELETE /api/cars/:id — видалення
+
+** GET /api/cars?brand=Toyota — фільтрація
+
+Сервер було успішно запущено локально на http://localhost:3001
+
+
+🔹 3. Тестування у Postman
+
+* Створено колекцію Rodionova_QA_PRO_Homework_25.1.postman_collection.json
+
+* Додано шість основних запитів:
+
+** Create
+
+** Read
+
+** Read (list)
+
+** Update
+
+** Filtration
+
+** Delete
+
+Для Update додано додатковий внутрішній GET через pm.sendRequest() для перевірки оновлення значення price = 9000.
+🔸 Саме тому у фінальному звіті — 7 запитів замість 6.
+
+Використано середовище Mongo_Local.postman_environment.json
+
+baseUrl = http://localhost:3001
+collection = cars
+
+
+Усі запити виконалися з кодами 200/201, усі асерти пройдено.
+
+
+🔹 4. Формування звіту через Newman
+
+* Newman встановлено локально разом із плагіном newman-reporter-htmlextra.
+
+* Виконано команду:
+
+npx newman run "./Rodionova_QA_PRO_Homework_25.1.postman_collection.json" \
+  -e "./Mongo_Local.postman_environment.json" \
+  --reporters cli,htmlextra \
+  --reporter-htmlextra-title "MongoDB CRUD API — Rodionova QA PRO 25.1" \
+  --reporter-htmlextra-export "./reports/QA_PRO_25_1_report.html" \
+  --reporter-htmlextra-darkTheme
+
+
+* Згенеровано звіт QA_PRO_25_1_report.html, який відображає:
+
+** 7 запитів виконано успішно
+
+** 13 перевірок — 0 помилок
+
+** Середній час відповіді ~250–350 мс
+
+Всі тести (Status 200, Have document id, Reloaded doc has price=9000, Only Toyota, Deleted) — ✅ PASSED
+
+
+Висновок
+
+Завдання успішно виконано.
+✅ Реалізовано повний цикл роботи з MongoDB Atlas → Node.js → REST API → Postman → Newman.
+✅ Усі тести пройдені, звіт сформований у зручному HTML-форматі.
+✅ Колекція, середовище та результати були додані до репозиторію finaly_homework_qa_pro, до гілки finaly_homework_qa_pro

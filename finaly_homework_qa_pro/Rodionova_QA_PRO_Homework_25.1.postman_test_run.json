@@ -1,0 +1,250 @@
+{
+	"id": "6885b3df-8257-490d-bbfa-91fca2e3bc91",
+	"name": "Rodionova_QA_PRO_Homework_25.1",
+	"timestamp": "2025-10-21T17:23:55.754Z",
+	"collection_id": "12261844-de8085d0-d096-43c0-ac19-1bd7e26f7dab",
+	"folder_id": 0,
+	"environment_id": "12261844-cbfd1bb2-8507-4174-ab0d-cf6f9e925325",
+	"totalPass": 13,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2025-10-21T17:23:54.710Z",
+	"totalFail": 0,
+	"results": [
+		{
+			"id": "5ae72586-cdf9-4221-88e0-40eadfe245fd",
+			"name": "Create",
+			"url": "http://localhost:3001/api/cars",
+			"time": 87,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status 200/201": true,
+				"Have document id": true
+			},
+			"testPassFailCounts": {
+				"Status 200/201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Have document id": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				87
+			],
+			"allTests": [
+				{
+					"Status 200/201": true,
+					"Have document id": true
+				}
+			]
+		},
+		{
+			"id": "e866f49a-5530-45a4-92a9-9d17851ebd6d",
+			"name": "Read",
+			"url": "http://localhost:3001/api/cars/68f7c1aa7b4ef7932f8b639f",
+			"time": 44,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Has _id equals env": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Has _id equals env": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				44
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Has _id equals env": true
+				}
+			]
+		},
+		{
+			"id": "c4e18752-fca9-49c3-ab67-81ad548c7398",
+			"name": "Read (list)",
+			"url": "http://localhost:3001/api/cars?limit=5",
+			"time": 49,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Array <= 5": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Array <= 5": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				49
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Array <= 5": true
+				}
+			]
+		},
+		{
+			"id": "08017a78-cc3c-467a-a799-cf7675557017",
+			"name": "Update",
+			"url": "http://localhost:3001/api/cars/68f7c1aa7b4ef7932f8b639f",
+			"time": 45,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Server reported update (any shape)": true,
+				"Reloaded doc has price=9000": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Server reported update (any shape)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Reloaded doc has price=9000": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				45
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Server reported update (any shape)": true,
+					"Reloaded doc has price=9000": true
+				}
+			]
+		},
+		{
+			"id": "e3592542-b5be-40b4-bab0-5460894d17bb",
+			"name": "Filtration",
+			"url": "http://localhost:3001/api/cars/search/query?brand=Toyota&year=2018",
+			"time": 43,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Only Toyota": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Only Toyota": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				43
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Only Toyota": true
+				}
+			]
+		},
+		{
+			"id": "0dba617e-7da6-4a3d-9da3-ec611af383f3",
+			"name": "Delete",
+			"url": "http://localhost:3001/api/cars/68f7c1aa7b4ef7932f8b639f",
+			"time": 45,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Deleted": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Deleted": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				45
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Deleted": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 313,
+	"collection": {
+		"requests": [
+			{
+				"id": "5ae72586-cdf9-4221-88e0-40eadfe245fd",
+				"method": "POST"
+			},
+			{
+				"id": "e866f49a-5530-45a4-92a9-9d17851ebd6d",
+				"method": "GET"
+			},
+			{
+				"id": "c4e18752-fca9-49c3-ab67-81ad548c7398",
+				"method": "GET"
+			},
+			{
+				"id": "08017a78-cc3c-467a-a799-cf7675557017",
+				"method": "PUT"
+			},
+			{
+				"id": "e3592542-b5be-40b4-bab0-5460894d17bb",
+				"method": "GET"
+			},
+			{
+				"id": "0dba617e-7da6-4a3d-9da3-ec611af383f3",
+				"method": "DELETE"
+			}
+		]
+	}
+}
